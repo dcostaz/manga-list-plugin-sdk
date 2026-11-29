@@ -244,6 +244,20 @@ test('a plugin declaring subscribe.add declares subscribe.remove, whatever its m
     assert.doesNotThrow(() => defineTrackerPlugin(/** @type {any} */ (def)));
 });
 
+test('packageVersion, where the build writes one, is MAJOR.MINOR.PATCH (A40)', () => {
+    const withVersion = (/** @type {any} */ packageVersion) => {
+        const def = minimalDefinition();
+        def.manifest = { ...def.manifest, packageVersion };
+        return () => defineTrackerPlugin(/** @type {any} */ (def));
+    };
+    assert.doesNotThrow(withVersion(undefined), 'absent: the host ranks it by contract');
+    assert.doesNotThrow(withVersion('1.0.0'));
+    assert.doesNotThrow(withVersion('4.10.12'));
+    for (const bad of ['4.5', 'v4.5.0', '4.5.0-beta.1', '', 450, null]) {
+        assert.throws(withVersion(bad), /packageVersion is the package's own version, MAJOR\.MINOR\.PATCH/, String(bad));
+    }
+});
+
 test('watchOptions.wholeHolding is a boolean, and only for a watch.list plugin (A28)', () => {
     const withOptions = (/** @type {any} */ watchOptions, /** @type {string[]} */ capabilities = ['credential', 'search.query', 'sync.list', 'watch.list']) => {
         const def = minimalDefinition();

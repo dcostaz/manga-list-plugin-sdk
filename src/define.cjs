@@ -125,6 +125,10 @@ function definePlugin(definition) {
     if (types.includes('adapter') && compareVersions(manifest.pluginContractVersion, MIN_ADAPTER_CONTRACT_VERSION) < 0) {
         throw fail(`an adapter is built for contract ${MIN_ADAPTER_CONTRACT_VERSION} or later (A17); the manifest says '${manifest.pluginContractVersion}'`);
     }
+    // A40: the package's own version, written by its build from its package.json; absent, the host ranks it by contract.
+    if (manifest.packageVersion !== undefined && (typeof manifest.packageVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(manifest.packageVersion))) {
+        throw fail(`packageVersion is the package's own version, MAJOR.MINOR.PATCH, written by its build (§1.4, A40); the manifest says '${manifest.packageVersion}'`);
+    }
     const capabilities = Array.isArray(manifest.capabilities) ? manifest.capabilities : null;
     if (!capabilities) {
         throw fail('manifest.capabilities must be an array');

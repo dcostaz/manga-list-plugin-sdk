@@ -73,6 +73,8 @@ export interface PluginManifest {
   displayName: string;
   pluginType: 'tracker' | 'adapter';
   pluginContractVersion: string;
+  /** The package's own version, `MAJOR.MINOR.PATCH`, written by its build from its package.json (§1.4, A40). */
+  packageVersion?: string;
   hostApiVersion: string;
   capabilities: string[];
   entrypoints: { pluginModule: string; settingsFile: string };
