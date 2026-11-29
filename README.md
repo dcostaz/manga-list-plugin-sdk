@@ -13,7 +13,7 @@ plugin was built against; the host compares majors and refuses a newer minor tha
 A plugin repo takes it as a devDependency pinned to the contract's tag; the host as a dependency, the same way:
 
 ```json
-"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.4.0"
+"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.5.0"
 ```
 
 Keep the lockfile's `resolved` URL on `git+https://`: npm may write `git+ssh://`, which a CI runner without SSH keys cannot fetch.
@@ -91,6 +91,10 @@ module.exports = definePlugin({
 - **A fresh `enrich` (4.3.0, A31).** `enrich(pluginEntryIds, options)` carries `options.refresh` when the user asks for
   the source's own answer; a convention binding passes it to `client.enrich(id, options)`. A contribution answered
   from the plugin's cache sets `cached: true` and `fetchedAt`, as a search candidate does (§2.4).
+- **A chapter's number and pages (4.5.0, A39).** A `listChapters` chapter may carry `chapterNumber` (the source's
+  number, a decimal kept) and `pageCount` (the pages it states), each left out where the source states none, never
+  `0` or a number read from the label; `validateResult` checks each when present. A plugin that offers no
+  `retrieve.chapterList` builds at 4.4.0 unchanged.
 - **What a source holds, and every hit (4.4.0, A32–A38).** A search candidate may carry `detail`
   (`PluginEntryRecord`): the record as far as the search response holds it, without its identity (the candidate
   keeps `pluginEntryId`, `canonicalUrl`, `cached`, `fetchedAt`; a search invents no `syncedAt`). `lookup` answers
