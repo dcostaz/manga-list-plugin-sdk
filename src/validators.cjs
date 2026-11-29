@@ -660,6 +660,13 @@ const VALIDATORS = {
             if (typeof c.language !== 'string') {
                 problems.push(`${where}: 'language' must be a string ('' for no language concept)`);
             }
+            // A39 (4.5.0): each where the source states it, else left out.
+            if (c.chapterNumber !== undefined && (typeof c.chapterNumber !== 'number' || !Number.isFinite(c.chapterNumber) || c.chapterNumber < 0)) {
+                problems.push(`${where}: 'chapterNumber' must be a finite number not below 0, or left out where the source states none`);
+            }
+            if (c.pageCount !== undefined && (typeof c.pageCount !== 'number' || !Number.isInteger(c.pageCount) || c.pageCount < 0)) {
+                problems.push(`${where}: 'pageCount' must be a whole number not below 0, or left out where the source states none`);
+            }
         });
         return problems;
     },

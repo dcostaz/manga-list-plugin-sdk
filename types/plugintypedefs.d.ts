@@ -1,5 +1,5 @@
 /**
- * Type definitions for manga-list plugin packages, contract 4.4.0
+ * Type definitions for manga-list plugin packages, contract 4.5.0
  * (docs/plugins/host-capability-contract.md in the host repo; §2.6 defines the result shapes).
  *
  * Moved from manga-list-plugin-template/types/plugintypedefs.d.ts by Plan-2026Q4-tracker-plugin-standardization
@@ -513,6 +513,13 @@ export interface PluginChapterSummary {
   ordering: number;
   /** '' for a source with no language concept. */
   language: string;
+  /**
+   * A39 (4.5.0): the chapter's number as the source numbers it, a decimal kept (`10.5`), not below 0. Left out where
+   * the source states none (an extra, a one-shot); never guessed from `label`.
+   */
+  chapterNumber?: number;
+  /** A39 (4.5.0): the pages the source states the chapter has, a whole number not below 0. Left out, never `0`, where it states none. */
+  pageCount?: number;
 }
 
 export interface PluginChapterListResult {

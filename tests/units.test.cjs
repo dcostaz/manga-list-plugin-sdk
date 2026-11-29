@@ -211,6 +211,19 @@ test('A33: lookup answers its display part, validated the same way', () => {
     assert.match(sdk.validateResult('lookup', { ...detail, seriesStatus: 'paused' }).join(' '), /lookup\.seriesStatus: 'paused'/);
 });
 
+test('A39: a chapter carries its number and pages where the source states them, each checked when present', () => {
+    const chapter = { id: 'c1', label: 'Ch. 10.5', ordering: 1, language: 'en' };
+    const list = (c) => ({ chapters: [c], availableLanguages: ['en'] });
+    assert.deepEqual(sdk.validateResult('listChapters', list(chapter)), [], 'both left out: the source states none');
+    assert.deepEqual(sdk.validateResult('listChapters', list({ ...chapter, chapterNumber: 10.5, pageCount: 18 })), []);
+    assert.deepEqual(sdk.validateResult('listChapters', list({ ...chapter, chapterNumber: 0, pageCount: 0 })), []);
+    assert.match(sdk.validateResult('listChapters', list({ ...chapter, chapterNumber: '10' })).join(' '), /'chapterNumber' must be a finite number/);
+    assert.match(sdk.validateResult('listChapters', list({ ...chapter, chapterNumber: -1 })).join(' '), /'chapterNumber' must be a finite number not below 0/);
+    assert.match(sdk.validateResult('listChapters', list({ ...chapter, chapterNumber: null })).join(' '), /'chapterNumber'/, 'left out, never null');
+    assert.match(sdk.validateResult('listChapters', list({ ...chapter, pageCount: 2.5 })).join(' '), /'pageCount' must be a whole number/);
+    assert.match(sdk.validateResult('listChapters', list({ ...chapter, language: undefined })).join(' '), /'language' must be a string/);
+});
+
 test('the token cache: a set is usable while unexpired; an expired one is kept as previous', () => {
     let now = 1000;
     const tokens = new TokenCache({ now: () => now });
