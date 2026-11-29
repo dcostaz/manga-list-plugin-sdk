@@ -91,6 +91,11 @@ module.exports = definePlugin({
 - **A fresh `enrich` (4.3.0, A31).** `enrich(pluginEntryIds, options)` carries `options.refresh` when the user asks for
   the source's own answer; a convention binding passes it to `client.enrich(id, options)`. A contribution answered
   from the plugin's cache sets `cached: true` and `fetchedAt`, as a search candidate does (§2.4).
+- **A package's own version (4.6.0, A40).** A manifest may carry `packageVersion`, the package's own version
+  (`MAJOR.MINOR.PATCH`), written by the plugin's build from its `package.json`, never by hand; `definePlugin` checks its
+  shape when present. With two packages of one plugin on disk, the host loads the newest it can load (`packageVersion`,
+  then `pluginContractVersion`, then the zip's own time) and sets the other aside. A host before 4.6.0 ignores the
+  field, so writing it moves no plugin's `pluginContractVersion`.
 - **A chapter's number and pages (4.5.0, A39).** A `listChapters` chapter may carry `chapterNumber` (the source's
   number, a decimal kept) and `pageCount` (the pages it states), each left out where the source states none, never
   `0` or a number read from the label; `validateResult` checks each when present. A plugin that offers no
