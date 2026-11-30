@@ -166,3 +166,26 @@ test('A41 (4.7.0): given the settings document, its placement is a case, and a s
     assert.ok(report.passed.includes('A41.settingsPlacement'));
     assert.deepEqual(report.warnings, ["setting 'search.resultCap' has no label: the Settings modal shows its key"]);
 });
+
+test('A42 (4.8.0): a page icon or sentence that is not a non-empty string fails the placement case', async () => {
+    const axios = createStubAxios(fixture.sourceHandler);
+    const card = { id: 'general', page: 'Throwaway', order: 10 };
+    const run = (/** @type {Record<string, any>} */ extra) => runConformance({
+        WrapperClass: fixture.descriptor.WrapperClass,
+        descriptor: fixture.descriptor,
+        manifest: fixture.manifest,
+        initOptions: { context: createStubContext({ axios }) },
+        axios,
+        credentials: /** @type {[unknown, unknown]} */ ([{ apiKey: 'good' }, { apiKey: 'good' }]),
+        settingsDocument: {
+            metadata: { componentName: 'ThrowawayAPI', settingsContractVersion: '1.2.0', categories: [{ ...card, ...extra }] },
+            schema: { 'search.resultCap': { type: 'number', category: 'general', label: 'Results kept per search' } },
+            settings: {},
+        },
+    });
+    const good = await run({ pageIcon: 'package', pageDescription: 'How Manga List works with Throwaway.' });
+    assert.deepEqual(good.failed, []);
+    assert.ok(good.passed.includes('A41.settingsPlacement'));
+    const bad = await run({ pageIcon: '', pageDescription: 42 });
+    assert.ok(bad.failed.some((f) => f.id === 'A41.settingsPlacement'));
+});
