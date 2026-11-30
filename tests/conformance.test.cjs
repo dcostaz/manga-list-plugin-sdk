@@ -140,3 +140,29 @@ test('A35, A38: against the generic source, which answers nothing, both are skip
     assert.ok(report.skipped.includes('A38.every-candidate-resolves-by-lookup'));
     assert.ok(!report.passed.some((id) => id.startsWith('A35.') || id.startsWith('A38.')));
 });
+
+test('A41 (4.7.0): given the settings document, its placement is a case, and a setting without a label a warning', async () => {
+    const axios = createStubAxios(fixture.sourceHandler);
+    const base = {
+        WrapperClass: fixture.descriptor.WrapperClass,
+        descriptor: fixture.descriptor,
+        manifest: fixture.manifest,
+        initOptions: { context: createStubContext({ axios }) },
+        axios,
+        credentials: /** @type {[unknown, unknown]} */ ([{ apiKey: 'good' }, { apiKey: 'good' }]),
+    };
+    const without = await runConformance(base);
+    assert.deepEqual(without.warnings, []);
+    assert.ok(!without.passed.includes('A41.settingsPlacement'));
+    const report = await runConformance({
+        ...base,
+        settingsDocument: {
+            metadata: { componentName: 'ThrowawayAPI', settingsContractVersion: '1.1.0', categories: [{ id: 'general', page: 'Throwaway', group: 'Plugin settings' }] },
+            schema: { 'search.resultCap': { type: 'number', category: 'general' } },
+            settings: {},
+        },
+    });
+    assert.deepEqual(report.failed, []);
+    assert.ok(report.passed.includes('A41.settingsPlacement'));
+    assert.deepEqual(report.warnings, ["setting 'search.resultCap' has no label: the Settings modal shows its key"]);
+});

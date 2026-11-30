@@ -13,7 +13,7 @@ plugin was built against; the host compares majors and refuses a newer minor tha
 A plugin repo takes it as a devDependency pinned to the contract's tag; the host as a dependency, the same way:
 
 ```json
-"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.6.0"
+"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.7.0"
 ```
 
 Keep the lockfile's `resolved` URL on `git+https://`: npm may write `git+ssh://`, which a CI runner without SSH keys cannot fetch.
@@ -96,6 +96,12 @@ module.exports = definePlugin({
   shape when present. With two packages of one plugin on disk, the host loads the newest it can load (`packageVersion`,
   then `pluginContractVersion`, then the zip's own time) and sets the other aside. A host before 4.6.0 ignores the
   field, so writing it moves no plugin's `pluginContractVersion`.
+- **Where settings show (4.7.0, A41).** The settings document, at `settingsContractVersion` `1.1.0`, says where its
+  settings show in the Settings modal: each card of `metadata.categories` may declare `page`, `pageOrder`, `group` and
+  `groupOrder`, and each setting a `label` and plain `helpText`, shown as written. All optional; a `1.0.0` document
+  still loads, its settings on one page named after the plugin. `checkSettingsPlacement(doc)` reports wrong types as
+  problems and a setting without a label as a warning; `runConformance({ settingsDocument })` runs it as the
+  `A41.settingsPlacement` case and returns the warnings.
 - **A chapter's number and pages (4.5.0, A39).** A `listChapters` chapter may carry `chapterNumber` (the source's
   number, a decimal kept) and `pageCount` (the pages it states), each left out where the source states none, never
   `0` or a number read from the label; `validateResult` checks each when present. A plugin that offers no

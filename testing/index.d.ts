@@ -94,6 +94,8 @@ export interface RunConformanceOptions {
     credentials?: [unknown, unknown];
     context?: (overrides?: object) => CallContext;
     expect?: { readingListLength?: number };
+    /** The plugin's settings document: A41's placement is checked, a missing label reported in `warnings` (4.7.0). */
+    settingsDocument?: Record<string, any>;
 }
 
 export interface ConformanceResult {
@@ -101,6 +103,8 @@ export interface ConformanceResult {
     failed: CaseFailure[];
     /** Cases that need the plugin's own source fixture and were not run against the generic one (4.4.0: A35, A38). */
     skipped: string[];
+    /** What the plugin may want to fix without failing: a setting without a label (A41, 4.7.0). */
+    warnings: string[];
 }
 
 export function createStubAxios(handler?: StubHandler): StubAxios;

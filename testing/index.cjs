@@ -15,6 +15,7 @@
 const path = require('path');
 const { OFFER_METHODS, OWN_READ_METHODS, HOST_READING_STATUSES, RESULT_CAP_MAX } = require('../src/contract.cjs');
 const { validateResult } = require('../src/validators.cjs');
+const { assertSettingsDocument, checkSettingsPlacement } = require('../src/settings.cjs');
 const { isPluginError, HOST_CONTRACT_VIOLATION } = require('../src/errors.cjs');
 
 /** Lifecycle and access methods a WrapperClass may carry beside its §2 operation methods. */
@@ -320,8 +321,9 @@ function settingsShim(settings) {
  *   credentials?: [unknown, unknown],
  *   context?: (overrides?: object) => CallContext,
  *   expect?: { readingListLength?: number },
+ *   settingsDocument?: Record<string, any>,
  * }} options
- * @returns {Promise<{ passed: string[], failed: CaseFailure[], skipped: string[] }>}
+ * @returns {Promise<{ passed: string[], failed: CaseFailure[], skipped: string[], warnings: string[] }>}
  */
 async function runConformance(options) {
     const { WrapperClass, manifest } = options;
@@ -413,7 +415,7 @@ async function runConformance(options) {
         return instance ? [] : ['WrapperClass.init() returned nothing'];
     });
     if (!instance) {
-        return { passed, failed, skipped };
+        return { passed, failed, skipped, warnings: [] };
     }
 
     /**
@@ -713,7 +715,17 @@ async function runConformance(options) {
         });
     }
 
-    return { passed, failed, skipped };
+    // ── the settings document's placement (A41, 4.7.0): wrong types fail; a missing label is a warning ──
+    /** @type {string[]} */
+    const warnings = [];
+    if (options.settingsDocument) {
+        const doc = assertSettingsDocument(options.settingsDocument, 'the conformance options');
+        const placement = checkSettingsPlacement(doc);
+        await check('A41.settingsPlacement', 'shape', 'A41', () => placement.problems);
+        warnings.push(...placement.warnings);
+    }
+
+    return { passed, failed, skipped, warnings };
 }
 
 module.exports = {

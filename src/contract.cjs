@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The contract's constants, in one place: docs/plugins/host-capability-contract.md (4.6.0).
+ * The contract's constants, in one place: docs/plugins/host-capability-contract.md (4.7.0).
  *
  * The SDK's version IS the contract version (§1 header): a plugin's manifest names the SDK version it was
  * built against in `pluginContractVersion`, and the host compares majors and refuses a newer minor.
@@ -10,13 +10,14 @@
  * constant).
  */
 
-const PLUGIN_CONTRACT_VERSION = '4.6.0';
+const PLUGIN_CONTRACT_VERSION = '4.7.0';
 
 /** A17: the oldest contract an `adapter` package may be built against (its access, filter and own reads changed). */
 const MIN_ADAPTER_CONTRACT_VERSION = '4.1.0';
 /** A30: from this contract a list entry carries `altTitles` (string[] or null); a package built earlier is validated without it. */
 const ALT_TITLES_CONTRACT_VERSION = '4.2.0';
-const PLUGIN_SETTINGS_CONTRACT_VERSION = '1.0.0';
+/** A41 (4.7.0): settings document 1.1.0, where its settings show in the Settings modal; any 1.x is accepted. */
+const PLUGIN_SETTINGS_CONTRACT_VERSION = '1.1.0';
 
 // §1.1 Access offers — exactly one applies per plugin.
 const CAPABILITY_CREDENTIAL = 'credential';
