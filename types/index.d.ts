@@ -141,6 +141,6 @@ export const VALIDATED_METHODS: readonly string[];
 
 export function createSettingsClass(embedded: SettingsDocument | null): Function;
 export function assertSettingsDocument(doc: unknown, where: string): SettingsDocument;
-/** A41 (4.7.0): where a settings document's settings show in the Settings modal: problems (wrong types) and warnings (no label, an undeclared card). */
+/** A41 (4.7.0): where a settings document's settings show in the Settings modal, and A42 (4.8.0) a page's `pageIcon` and `pageDescription`: problems (wrong types) and warnings (no label, an undeclared card). */
 export function checkSettingsPlacement(doc: SettingsDocument): { problems: string[]; warnings: string[] };
 

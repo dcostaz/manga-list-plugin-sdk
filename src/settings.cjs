@@ -45,9 +45,10 @@ function assertSettingsDocument(doc, where) {
 
 /**
  * Where a settings document's settings show in the Settings modal (A41, settings document 1.1.0): each card's optional
- * `page`, `pageOrder`, `group` and `groupOrder`, and each setting's optional `label` and `helpText`. Problems are
- * fields of the wrong type; warnings are settings without a `label` (shown as their key made readable) and settings on
- * a card the document does not declare.
+ * `page`, `pageOrder`, `group` and `groupOrder`, and each setting's optional `label` and `helpText`; and how its page
+ * reads (A42, settings document 1.2.0): each card's optional `pageIcon` (a Lucide icon name, kebab-case) and
+ * `pageDescription` (one plain sentence under the page's title). Problems are fields of the wrong type; warnings are
+ * settings without a `label` (shown as their key made readable) and settings on a card the document does not declare.
  * @param {SettingsDocument} doc
  * @returns {{ problems: string[], warnings: string[] }}
  */
@@ -61,7 +62,7 @@ function checkSettingsPlacement(doc) {
     for (const c of categories) {
         if (!c || typeof c !== 'object') continue;
         ids.add(c.id);
-        for (const k of ['page', 'group']) {
+        for (const k of ['page', 'group', 'pageIcon', 'pageDescription']) {
             if (c[k] !== undefined && (typeof c[k] !== 'string' || !c[k].trim())) problems.push(`card '${c.id}': ${k} must be a non-empty string`);
         }
         for (const k of ['pageOrder', 'groupOrder', 'order']) {

@@ -263,8 +263,6 @@ test('the SettingsClass refuses a document without its three sections or of anot
 });
 
 test('A41 (4.7.0): the settings document 1.1.0 says where its settings show; a 1.0.0 document still loads', () => {
-    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.7.0');
-    assert.equal(sdk.PLUGIN_SETTINGS_CONTRACT_VERSION, '1.1.0');
     assert.doesNotThrow(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'Old', settingsContractVersion: '1.0.0' }, schema: {}, settings: {} })));
     const doc = /** @type {any} */ ({
         metadata: {
@@ -290,5 +288,34 @@ test('A41 (4.7.0): the settings document 1.1.0 says where its settings show; a 1
         "card 'a': page must be a non-empty string",
         "card 'a': groupOrder must be a number",
         "setting 'k': label must be a string",
+    ]);
+});
+
+test('A42 (4.8.0): the settings document 1.2.0 may give a page its icon and sentence; a 1.1.0 document still loads', () => {
+    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.8.0');
+    assert.equal(sdk.PLUGIN_SETTINGS_CONTRACT_VERSION, '1.2.0');
+    assert.doesNotThrow(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'Old', settingsContractVersion: '1.1.0' }, schema: {}, settings: {} })));
+    const doc = /** @type {any} */ ({
+        metadata: {
+            componentName: 'XAPI', settingsContractVersion: '1.2.0',
+            categories: [
+                { id: 'general', label: 'Search', page: 'X', pageOrder: 10, pageIcon: 'package', pageDescription: 'How Manga List works with X.', order: 10 },
+                { id: 'more', label: 'More', page: 'X', order: 20 },
+            ],
+        },
+        schema: { 'search.resultCap': { type: 'number', category: 'general', label: 'Results kept per search' } },
+        settings: {},
+    });
+    assert.deepEqual(sdk.checkSettingsPlacement(doc), { problems: [], warnings: [] });
+    const bad = /** @type {any} */ ({
+        metadata: { componentName: 'Y', categories: [{ id: 'a', pageIcon: '', pageDescription: 7 }, { id: 'b', pageIcon: ['package'], pageDescription: '  ' }] },
+        schema: {},
+        settings: {},
+    });
+    assert.deepEqual(sdk.checkSettingsPlacement(bad).problems, [
+        "card 'a': pageIcon must be a non-empty string",
+        "card 'a': pageDescription must be a non-empty string",
+        "card 'b': pageIcon must be a non-empty string",
+        "card 'b': pageDescription must be a non-empty string",
     ]);
 });
