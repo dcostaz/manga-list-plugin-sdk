@@ -44,6 +44,44 @@ function assertSettingsDocument(doc, where) {
 }
 
 /**
+ * Where a settings document's settings show in the Settings modal (A41, settings document 1.1.0): each card's optional
+ * `page`, `pageOrder`, `group` and `groupOrder`, and each setting's optional `label` and `helpText`. Problems are
+ * fields of the wrong type; warnings are settings without a `label` (shown as their key made readable) and settings on
+ * a card the document does not declare.
+ * @param {SettingsDocument} doc
+ * @returns {{ problems: string[], warnings: string[] }}
+ */
+function checkSettingsPlacement(doc) {
+    /** @type {string[]} */
+    const problems = [];
+    /** @type {string[]} */
+    const warnings = [];
+    const categories = Array.isArray(doc.metadata.categories) ? doc.metadata.categories : [];
+    const ids = new Set();
+    for (const c of categories) {
+        if (!c || typeof c !== 'object') continue;
+        ids.add(c.id);
+        for (const k of ['page', 'group']) {
+            if (c[k] !== undefined && (typeof c[k] !== 'string' || !c[k].trim())) problems.push(`card '${c.id}': ${k} must be a non-empty string`);
+        }
+        for (const k of ['pageOrder', 'groupOrder', 'order']) {
+            if (c[k] !== undefined && (typeof c[k] !== 'number' || !Number.isFinite(c[k]))) problems.push(`card '${c.id}': ${k} must be a number`);
+        }
+    }
+    for (const [key, field] of Object.entries(doc.schema)) {
+        if (!field || typeof field !== 'object') continue;
+        const f = /** @type {Record<string, any>} */ (field);
+        if (f.type === 'credential') continue;
+        for (const k of ['label', 'helpText']) {
+            if (f[k] !== undefined && typeof f[k] !== 'string') problems.push(`setting '${key}': ${k} must be a string`);
+        }
+        if (typeof f.label !== 'string' || !f.label.trim()) warnings.push(`setting '${key}' has no label: the Settings modal shows its key`);
+        if (f.category !== undefined && !ids.has(f.category)) warnings.push(`setting '${key}' is on card '${f.category}', which metadata.categories does not declare`);
+    }
+    return { problems, warnings };
+}
+
+/**
  * @param {SettingsDocument | null} embedded - the definition's own document, used when the host passes no path
  */
 function createSettingsClass(embedded) {
@@ -122,4 +160,4 @@ function createSettingsClass(embedded) {
     return PluginSettings;
 }
 
-module.exports = { createSettingsClass, assertSettingsDocument };
+module.exports = { createSettingsClass, assertSettingsDocument, checkSettingsPlacement };

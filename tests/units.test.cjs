@@ -261,3 +261,34 @@ test('the SettingsClass refuses a document without its three sections or of anot
     assert.throws(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'X' }, schema: {} })), /metadata, schema and settings/);
     assert.throws(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'X', settingsContractVersion: '2.0.0' }, schema: {}, settings: {} })), /settingsContractVersion/);
 });
+
+test('A41 (4.7.0): the settings document 1.1.0 says where its settings show; a 1.0.0 document still loads', () => {
+    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.7.0');
+    assert.equal(sdk.PLUGIN_SETTINGS_CONTRACT_VERSION, '1.1.0');
+    assert.doesNotThrow(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'Old', settingsContractVersion: '1.0.0' }, schema: {}, settings: {} })));
+    const doc = /** @type {any} */ ({
+        metadata: {
+            componentName: 'XAPI', settingsContractVersion: '1.1.0',
+            categories: [{ id: 'general', label: 'Search', page: 'X', pageOrder: 10, group: 'Plugin settings', groupOrder: 50, order: 10 }],
+        },
+        schema: {
+            'search.resultCap': { type: 'number', category: 'general', label: 'Results kept per search', helpText: 'At most 25.' },
+            'api.baseUrl': { type: 'string', category: 'general' },
+            'stray.key': { type: 'string', category: 'nowhere', label: 'Stray' },
+            'login.password': { type: 'credential', category: 'general' },
+        },
+        settings: {},
+    });
+    const placement = sdk.checkSettingsPlacement(doc);
+    assert.deepEqual(placement.problems, []);
+    assert.deepEqual(placement.warnings, [
+        "setting 'api.baseUrl' has no label: the Settings modal shows its key",
+        "setting 'stray.key' is on card 'nowhere', which metadata.categories does not declare",
+    ]);
+    const bad = /** @type {any} */ ({ metadata: { componentName: 'Y', categories: [{ id: 'a', page: '', groupOrder: 'first' }] }, schema: { k: { label: 3 } }, settings: {} });
+    assert.deepEqual(sdk.checkSettingsPlacement(bad).problems, [
+        "card 'a': page must be a non-empty string",
+        "card 'a': groupOrder must be a number",
+        "setting 'k': label must be a string",
+    ]);
+});

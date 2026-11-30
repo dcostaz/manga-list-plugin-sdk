@@ -10,7 +10,7 @@ const { definePlugin, defineTrackerPlugin, defineAdapterPlugin } = require('./sr
 const { PluginError, isPluginError, toPluginError, PLUGIN_ERROR_CODES, HOST_CONTRACT_VIOLATION, PLUGIN_ERROR_BRAND } = require('./src/errors.cjs');
 const { perEntry, notFoundEntry, markCached } = require('./src/results.cjs');
 const { validateResult, VALIDATED_METHODS } = require('./src/validators.cjs');
-const { createSettingsClass, assertSettingsDocument } = require('./src/settings.cjs');
+const { createSettingsClass, assertSettingsDocument, checkSettingsPlacement } = require('./src/settings.cjs');
 
 module.exports = {
     ...contract,
@@ -30,4 +30,5 @@ module.exports = {
     VALIDATED_METHODS,
     createSettingsClass,
     assertSettingsDocument,
+    checkSettingsPlacement,
 };
