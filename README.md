@@ -13,7 +13,7 @@ plugin was built against; the host compares majors and refuses a newer minor tha
 A plugin repo takes it as a devDependency pinned to the contract's tag; the host as a dependency, the same way:
 
 ```json
-"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.8.0"
+"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.9.0"
 ```
 
 Keep the lockfile's `resolved` URL on `git+https://`: npm may write `git+ssh://`, which a CI runner without SSH keys cannot fetch.
@@ -96,6 +96,12 @@ module.exports = definePlugin({
   shape when present. With two packages of one plugin on disk, the host loads the newest it can load (`packageVersion`,
   then `pluginContractVersion`, then the zip's own time) and sets the other aside. A host before 4.6.0 ignores the
   field, so writing it moves no plugin's `pluginContractVersion`.
+- **Reading from a workspace, and the user's acts (4.9.0, A43–A45).** Nothing in this package changes: the three
+  are the host's. `read-now` opens the host's reader on the host's content or the plugin's, through the plugin's
+  `retrieve.chapterList` and `retrieve.chapterPages` (A43); `find-in-mangalist` hands the entry's title to the host's
+  global search (A44); and the host's bridge script tells a workspace which of its declared acts the signed-in user
+  may use, `getUserActs()` and `onUserActsChanged(callback)` (A45). A plugin built against 4.8.0 loads on a 4.9.0
+  host unchanged.
 - **A page's icon and sentence (4.8.0, A42).** The settings document, at `settingsContractVersion` `1.2.0`, may say
   how its page reads: each card of `metadata.categories` may declare `pageIcon` (a Lucide icon name, kebab-case) and
   `pageDescription` (one plain sentence shown under the page's title). The first card on a page, by `order`, that
