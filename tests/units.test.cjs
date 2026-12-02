@@ -291,8 +291,8 @@ test('A41 (4.7.0): the settings document 1.1.0 says where its settings show; a 1
     ]);
 });
 
-test('A43–A45 (4.9.0): the contract version is the package version', () => {
-    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.9.0');
+test('A46 (4.10.0): the contract version is the package version', () => {
+    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.10.0');
     assert.equal(sdk.PLUGIN_CONTRACT_VERSION, require('../package.json').version);
 });
 
