@@ -13,7 +13,7 @@ plugin was built against; the host compares majors and refuses a newer minor tha
 A plugin repo takes it as a devDependency pinned to the contract's tag; the host as a dependency, the same way:
 
 ```json
-"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.9.0"
+"@manga-list/plugin-sdk": "git+https://github.com/dcostaz/manga-list-plugin-sdk.git#v4.10.0"
 ```
 
 Keep the lockfile's `resolved` URL on `git+https://`: npm may write `git+ssh://`, which a CI runner without SSH keys cannot fetch.
@@ -96,6 +96,11 @@ module.exports = definePlugin({
   shape when present. With two packages of one plugin on disk, the host loads the newest it can load (`packageVersion`,
   then `pluginContractVersion`, then the zip's own time) and sets the other aside. A host before 4.6.0 ignores the
   field, so writing it moves no plugin's `pluginContractVersion`.
+- **Asked before a Bookmark (4.10.0, A46).** Nothing in this package changes: the change is the host's. A `bookmark`
+  entry whose match is a mangalist entry already linked to another of the plugin's entries is answered `success: false`
+  with `ask: { reason: 'linked_elsewhere', entry: { uuid, title }, message }` and nothing is written; sending `bookmark`
+  again with `bookmarkEntry: uuid` makes the user's Bookmark of that entry, with no link, if the match still reaches it.
+  A plugin built against 4.9.0 loads on a 4.10.0 host unchanged and shows the answer's `error`.
 - **Reading from a workspace, and the user's acts (4.9.0, A43–A45).** Nothing in this package changes: the three
   are the host's. `read-now` opens the host's reader on the host's content or the plugin's, through the plugin's
   `retrieve.chapterList` and `retrieve.chapterPages` (A43); `find-in-mangalist` hands the entry's title to the host's
