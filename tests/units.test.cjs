@@ -291,8 +291,12 @@ test('A41 (4.7.0): the settings document 1.1.0 says where its settings show; a 1
     ]);
 });
 
+test('A43–A45 (4.9.0): the contract version is the package version', () => {
+    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.9.0');
+    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, require('../package.json').version);
+});
+
 test('A42 (4.8.0): the settings document 1.2.0 may give a page its icon and sentence; a 1.1.0 document still loads', () => {
-    assert.equal(sdk.PLUGIN_CONTRACT_VERSION, '4.8.0');
     assert.equal(sdk.PLUGIN_SETTINGS_CONTRACT_VERSION, '1.2.0');
     assert.doesNotThrow(() => sdk.createSettingsClass(/** @type {any} */ ({ metadata: { componentName: 'Old', settingsContractVersion: '1.1.0' }, schema: {}, settings: {} })));
     const doc = /** @type {any} */ ({
